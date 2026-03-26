@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMax Colombia • Películas en Vivo</title>
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a0033);
+            color: white;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff;
+        }
+        
+        .movie-card {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.2);
+        }
+        
+        .movie-card:hover {
+            transform: scale(1.12) rotate(3deg);
+            box-shadow: 0 25px 60px rgba(255, 0, 255, 0.5);
+        }
+        
+        .tab-active {
+            border-bottom: 4px solid #ff00ff;
+            color: #ff00ff;
+        }
+        
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+            animation: heroPulse 15s infinite alternate;
+        }
+        
+        @keyframes heroPulse {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        
+        .toast {
+            animation: toastPop 0.5s ease-out forwards;
+        }
+        
+        @keyframes toastPop {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .poster {
+            transition: all 0.3s;
+        }
+        .poster:hover {
+            filter: brightness(1.2) saturate(1.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- NAVEGACIÓN CON PESTAÑAS -->
+    <nav class="bg-black/90 backdrop-blur-lg fixed w-full z-50 border-b border-pink-500">
+        <div class="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <i class="fa-solid fa-film text-5xl text-pink-500 neon-text"></i>
+                <h1 class="text-4xl font-bold tracking-widest text-white neon-text">CineMax</h1>
+            </div>
+            
+            <div class="flex gap-10 text-xl font-medium">
+                <button onclick="cambiarTab(0)" class="tab-btn tab-active flex items-center gap-2" id="tab0">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </button>
+                <button onclick="cambiarTab(1)" class="tab-btn flex items-center gap-2" id="tab1">
+                    <i class="fa-solid fa-film"></i> Cartelera
+                </button>
+                <button onclick="cambiarTab(2)" class="tab-btn flex items-center gap-2" id="tab2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+                <button onclick="cambiarTab(3)" class="tab-btn flex items-center gap-2" id="tab3">
+                    <i class="fa-solid fa-heart"></i> Favoritos
+                </button>
+                <button onclick="cambiarTab(4)" class="tab-btn flex items-center gap-2" id="tab4">
+                    <i class="fa-solid fa-ticket"></i> Reservar
+                </button>
+            </div>
+            
+            <button onclick="mostrarLogin()" class="bg-pink-600 hover:bg-pink-500 px-8 py-3 rounded-2xl font-bold text-lg transition">
+                Entrar
+            </button>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO DE LAS PESTAÑAS -->
+    <div class="pt-24 max-w-7xl mx-auto px-8">
+
+        <!-- PESTAÑA 0: INICIO -->
+        <div id="content0" class="tab-content">
+            <div class="hero-bg h-[85vh] rounded-3xl flex items-center justify-center text-center relative overflow-hidden">
+                <div class="max-w-3xl">
+                    <h2 class="text-7xl font-bold neon-text mb-6">¡LA MEJOR EXPERIENCIA CINEMATOGRÁFICA!</h2>
+                    <p class="text-3xl text-pink-300 mb-12">Elige tu película, reserva tu asiento y vive la magia</p>
+                    <button onclick="cambiarTab(4)" 
+                            class="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-3xl font-bold px-16 py-8 rounded-3xl shadow-2xl transition">
+                        RESERVAR ENTRADAS
+                    </button>
+                </div>
+                
+                <!-- Animación de película -->
+                <div class="absolute bottom-10 right-10 bg-black/70 px-8 py-4 rounded-2xl flex items-center gap-4 animate-bounce">
+                    <i class="fa-solid fa-clapperboard text-4xl text-yellow-400"></i>
+                    <span class="text-2xl">Estreno HOY</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 1: CARTELERA -->
+        <div id="content1" class="tab-content hidden">
+            <h2 class="text-5xl font-bold mb-12 text-center neon-text">Cartelera Actual</h2>
+            <div id="gridPeliculas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Se llenan con JavaScript -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 2: BUSCAR -->
+        <div id="content2" class="tab-content hidden">
+            <h2 class="text-5xl font-bold mb-8 neon-text">Buscar Película</h2>
+            <input type="text" id="buscador" 
+                   onkeyup="filtrarPeliculas()"
+                   placeholder="Escribe el título o género..." 
+                   class="w-full bg-black/80 border border-pink-500 rounded-3xl px-10 py-6 text-2xl focus:outline-none focus:border-purple-500">
+            
+            <div id="resultadosBusqueda" class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                <!-- Se llenan dinámicamente -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 3: FAVORITOS -->
+        <div id="content3" class="tab-content hidden">
+            <h2 class="text-5xl font-bold mb-12 neon-text flex items-center gap-4">
+                <i class="fa-solid fa-heart text-red-500"></i> Mis Favoritos
+            </h2>
+            <div id="favoritosContainer" class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- JS -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 4: RESERVAR -->
+        <div id="content4" class="tab-content hidden">
+            <h2 class="text-5xl font-bold mb-12 neon-text text-center">Reserva tus Entradas</h2>
+            
+            <div class="max-w-2xl mx-auto bg-zinc-900 rounded-3xl p-12">
+                <form id="formReserva" onsubmit="reservarEntrada(event)">
+                    <div class="grid grid-cols-2 gap-8">
+                        <div>
+                            <label class="block mb-3 text-lg">Película</label>
+                            <select id="peliculaSelect" class="w-full bg-black text-white rounded-2xl px-8 py-5 text-xl">
+                                <!-- Se llenan con JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-3 text-lg">Cine</label>
+                            <select class="w-full bg-black text-white rounded-2xl px-8 py-5 text-xl">
+                                <option>Cine Colombia - Bogotá</option>
+                                <option>Cine Colombia - Medellín</option>
+                                <option>Cine Colombia - Cali</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-10 grid grid-cols-2 gap-8">
+                        <div>
+                            <label class="block mb-3 text-lg">Fecha</label>
+                            <input type="date" id="fechaReserva" class="w-full bg-black text-white rounded-2xl px-8 py-5 text-xl">
+                        </div>
+                        <div>
+                            <label class="block mb-3 text-lg">Boletos</label>
+                            <input type="number" id="boletos" value="2" min="1" class="w-full bg-black text-white rounded-2xl px-8 py-5 text-xl">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="mt-12 w-full bg-gradient-to-r from-pink-600 to-purple-600 py-8 text-3xl font-bold rounded-3xl hover:scale-105 transition">
+                        ¡COMPRAR ENTRADAS! $48.000
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERTA FLOTANTE -->
+    <div id="alertaEstreno" class="hidden fixed top-28 left-1/2 -translate-x-1/2 bg-gradient-to-r from-red-600 to-pink-600 px-12 py-6 rounded-3xl shadow-2xl flex items-center gap-6 z-50">
+        <i class="fa-solid fa-bullhorn text-4xl"></i>
+        <div>
+            <strong class="text-2xl">¡ESTRENO HOY!</strong><br>
+            <span id="textoAlerta">Dune: Parte Tres ya está en cartelera</span>
+        </div>
+        <button onclick="cerrarAlerta()" class="text-4xl ml-auto">✕</button>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-10 right-10 bg-green-600 text-white px-10 py-6 rounded-3xl shadow-2xl flex items-center gap-5 toast">
+        <i class="fa-solid fa-check-circle text-3xl"></i>
+        <span id="toastText" class="text-2xl font-bold"></span>
+    </div>
+
+    <!-- BASE DE DATOS SIMULADA (LocalStorage) -->
+    <script>
+        // Películas base (base de datos)
+        let peliculas = [
+            { id: 1, titulo: "Dune: Parte Tres", genero: "Ciencia Ficción", rating: 9.2, precio: 48000, poster: "https://picsum.photos/id/1015/300/450", estreno: true },
+            { id: 2, titulo: "Oppenheimer", genero: "Drama Histórico", rating: 8.9, precio: 42000, poster: "https://picsum.photos/id/201/300/450", estreno: false },
+            { id: 3, titulo: "Joker: Folie à Deux", genero: "Thriller", rating: 8.5, precio: 45000, poster: "https://picsum.photos/id/29/300/450", estreno: true },
+            { id: 4, titulo: "Deadpool & Wolverine", genero: "Acción", rating: 8.7, precio: 52000, poster: "https://picsum.photos/id/160/300/450", estreno: false },
+            { id: 5, titulo: "El Abrazo de la Serpiente", genero: "Drama Colombiano", rating: 9.0, precio: 38000, poster: "https://picsum.photos/id/251/300/450", estreno: false }
+        ];
+
+        let favoritos = JSON.parse(localStorage.getItem('favoritosCine')) || [];
+        let reservas = JSON.parse(localStorage.getItem('reservasCine')) || [];
+
+        // Tailwind config
+        function initTailwind() {
+            tailwind.config = { content: [] };
+        }
+
+        // Renderizar cartelera
+        function renderCartelera() {
+            const container = document.getElementById('gridPeliculas');
+            container.innerHTML = '';
+            
+            peliculas.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden';
+                card.innerHTML = `
+                    <img src="${p.poster}" class="poster w-full h-96 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold">${p.titulo}</h3>
+                        <p class="text-pink-400">${p.genero} • ⭐ ${p.rating}</p>
+                        <div class="flex justify-between items-center mt-6">
+                            <button onclick="toggleFavorito(${p.id})" class="text-3xl ${favoritos.includes(p.id) ? 'text-red-500' : 'text-gray-400'}">
+                                ❤️
+                            </button>
+                            <button onclick="reservarRapido(${p.id})" 
+                                    class="bg-pink-600 hover:bg-pink-500 px-8 py-3 rounded-2xl font-bold">
+                                Reservar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Llenar select de reservas
+        function llenarSelectPeliculas() {
+            const select = document.getElementById('peliculaSelect');
+            select.innerHTML = '';
+            peliculas.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.titulo;
+                select.appendChild(opt);
+            });
+        }
+
+        // Cambiar pestaña
+        function cambiarTab(n) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById('content' + n).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+            document.getElementById('tab' + n).classList.add('tab-active');
+        }
+
+        // Favoritos
+        function toggleFavorito(id) {
+            if (favoritos.includes(id)) {
+                favoritos = favoritos.filter(f => f !== id);
+            } else {
+                favoritos.push(id);
+            }
+            localStorage.setItem('favoritosCine', JSON.stringify(favoritos));
+            renderCartelera();
+            renderFavoritos();
+            showToast("Favorito actualizado ❤️");
+        }
+
+        function renderFavoritos() {
+            const container = document.getElementById('favoritosContainer');
+            container.innerHTML = '';
+            
+            const favs = peliculas.filter(p => favoritos.includes(p.id));
+            
+            if (favs.length === 0) {
+                container.innerHTML = `<p class="col-span-4 text-center text-3xl text-gray-400 py-20">Aún no tienes favoritos ❤️</p>`;
+                return;
+            }
+            
+            favs.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden';
+                div.innerHTML = `
+                    <img src="${p.poster}" class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h4 class="text-2xl font-bold">${p.titulo}</h4>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Buscar
+        function filtrarPeliculas() {
+            const term = document.getElementById('buscador').value.toLowerCase();
+            const container = document.getElementById('resultadosBusqueda');
+            container.innerHTML = '';
+            
+            const filtradas = peliculas.filter(p => 
+                p.titulo.toLowerCase().includes(term) || p.genero.toLowerCase().includes(term)
+            );
+            
+            filtradas.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden';
+                card.innerHTML = `
+                    <img src="${p.poster}" class="w-full h-96 object-cover">
+                    <div class="p-8">
+                        <h3 class="text-3xl font-bold">${p.titulo}</h3>
+                        <p class="text-xl text-pink-400">${p.genero}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Reservar rápido desde cartelera
+        function reservarRapido(id) {
+            const peli = peliculas.find(p => p.id === id);
+            document.getElementById('peliculaSelect').value = id;
+            cambiarTab(4);
+            showToast(`¡Reservando ${peli.titulo} ahora!`);
+        }
+
+        // Reservar
+        function reservarEntrada(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('peliculaSelect').value);
+            const peli = peliculas.find(p => p.id === id);
+            
+            reservas.push({
+                id: Date.now(),
+                titulo: peli.titulo,
+                fecha: document.getElementById('fechaReserva').value || "Hoy",
+                boletos: parseInt(document.getElementById('boletos').value)
+            });
+            
+            localStorage.setItem('reservasCine', JSON.stringify(reservas));
+            showToast(`¡Entradas reservadas para ${peli.titulo}! 🎟️`);
+            
+            // Alerta de estreno si aplica
+            if (peli.estreno) {
+                document.getElementById('textoAlerta').textContent = `${peli.titulo} ya está disponible`;
+                document.getElementById('alertaEstreno').classList.remove('hidden');
+            }
+        }
+
+        function showToast(texto) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').innerHTML = texto;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        function cerrarAlerta() {
+            document.getElementById('alertaEstreno').classList.add('hidden');
+        }
+
+        function mostrarLogin() {
+            showToast("¡Bienvenido a CineMax Colombia! 🎥");
+        }
+
+        // INICIO
+        window.onload = function() {
+            initTailwind();
+            renderCartelera();
+            llenarSelectPeliculas();
+            renderFavoritos();
+            cambiarTab(0); // mostrar inicio
+            
+            // Mostrar alerta automática después de 4 segundos
+            setTimeout(() => {
+                document.getElementById('alertaEstreno').classList.remove('hidden');
+            }, 4000);
+            
+            console.log('%c✅ CineMax Colombia cargado con éxito', 'color:#ff00ff; font-size:16px; font-weight:bold');
+        };
+    </script>
+</body>
+</html>

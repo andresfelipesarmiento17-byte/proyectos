@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieVerse • Tu Universo de Películas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e, #1a0033);
+            color: white;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 15px #a855f7, 0 0 35px #22d3ee;
+        }
+        
+        .movie-card {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 15px 35px rgba(168, 85, 247, 0.3);
+        }
+        
+        .movie-card:hover {
+            transform: scale(1.08) rotate(2deg);
+            box-shadow: 0 30px 70px rgba(168, 85, 247, 0.6);
+        }
+        
+        .tab-active {
+            border-bottom: 5px solid #a855f7;
+            color: #a855f7;
+        }
+        
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+            animation: heroPulse 18s infinite alternate;
+        }
+        
+        @keyframes heroPulse {
+            0% { background-position: 0% 20%; }
+            100% { background-position: 100% 80%; }
+        }
+        
+        .modal {
+            animation: modalPop 0.4s ease-out;
+        }
+        
+        @keyframes modalPop {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .poster {
+            transition: all 0.4s;
+        }
+        .poster:hover {
+            filter: brightness(1.15) saturate(1.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- NAVEGACIÓN -->
+    <nav class="bg-black/95 backdrop-blur-xl fixed w-full z-50 border-b border-purple-500">
+        <div class="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <i class="fa-solid fa-film text-5xl text-purple-400 neon-text"></i>
+                <h1 class="text-5xl font-bold tracking-widest neon-text">MovieVerse</h1>
+            </div>
+            
+            <div class="flex gap-10 text-xl font-semibold">
+                <button onclick="cambiarTab(0)" class="tab-btn tab-active flex items-center gap-3" id="tab0">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </button>
+                <button onclick="cambiarTab(1)" class="tab-btn flex items-center gap-3" id="tab1">
+                    <i class="fa-solid fa-film"></i> Cartelera
+                </button>
+                <button onclick="cambiarTab(2)" class="tab-btn flex items-center gap-3" id="tab2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+                <button onclick="cambiarTab(3)" class="tab-btn flex items-center gap-3" id="tab3">
+                    <i class="fa-solid fa-heart"></i> Favoritos
+                </button>
+                <button onclick="cambiarTab(4)" class="tab-btn flex items-center gap-3" id="tab4">
+                    <i class="fa-solid fa-ticket"></i> Reservar
+                </button>
+            </div>
+            
+            <button onclick="mostrarLogin()" 
+                    class="bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 px-8 py-3 rounded-3xl font-bold text-lg transition">
+                Entrar al Verse
+            </button>
+        </div>
+    </nav>
+
+    <div class="pt-24 max-w-7xl mx-auto px-8">
+
+        <!-- PESTAÑA 0: INICIO -->
+        <div id="content0" class="tab-content">
+            <div class="hero-bg h-[85vh] rounded-3xl flex items-center justify-center text-center">
+                <div class="max-w-4xl">
+                    <h2 class="text-7xl font-bold neon-text mb-6">Bienvenido a MovieVerse</h2>
+                    <p class="text-3xl text-cyan-300 mb-10">Tu universo cinematográfico en una sola página</p>
+                    <button onclick="cambiarTab(1)" 
+                            class="bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-3xl font-bold px-16 py-8 rounded-3xl shadow-2xl hover:scale-110 transition">
+                        EXPLORAR CARTELERA
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 1: CARTELERA -->
+        <div id="content1" class="tab-content hidden">
+            <h2 class="text-6xl font-bold mb-12 text-center neon-text">Cartelera MovieVerse</h2>
+            <div id="gridPeliculas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- JS -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 2: BUSCAR -->
+        <div id="content2" class="tab-content hidden">
+            <h2 class="text-6xl font-bold mb-8 neon-text">Buscar en el Multiverso</h2>
+            <input type="text" id="buscador" 
+                   onkeyup="filtrarPeliculas()" 
+                   placeholder="Título o género..." 
+                   class="w-full bg-zinc-900 border-2 border-purple-500 rounded-3xl px-10 py-7 text-2xl focus:outline-none">
+            
+            <div id="resultadosBusqueda" class="grid grid-cols-1 md:grid-cols-3 gap-10 mt-12">
+                <!-- JS -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 3: FAVORITOS -->
+        <div id="content3" class="tab-content hidden">
+            <h2 class="text-6xl font-bold mb-12 neon-text flex items-center gap-4">
+                <i class="fa-solid fa-heart text-red-500"></i> Mis Favoritos
+            </h2>
+            <div id="favoritosContainer" class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- JS -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA 4: RESERVAR -->
+        <div id="content4" class="tab-content hidden">
+            <h2 class="text-6xl font-bold mb-12 neon-text text-center">Reserva tu Entrada</h2>
+            <div class="max-w-2xl mx-auto bg-zinc-900 rounded-3xl p-12">
+                <form id="formReserva" onsubmit="reservarEntrada(event)">
+                    <select id="peliculaSelect" class="w-full bg-black rounded-3xl px-8 py-6 text-2xl mb-8"></select>
+                    
+                    <div class="grid grid-cols-2 gap-8">
+                        <input type="date" id="fechaReserva" class="bg-black rounded-3xl px-8 py-6 text-2xl">
+                        <input type="number" id="boletos" value="2" min="1" class="bg-black rounded-3xl px-8 py-6 text-2xl">
+                    </div>
+                    
+                    <button type="submit" 
+                            class="mt-12 w-full bg-gradient-to-r from-purple-600 to-cyan-500 py-8 text-4xl font-bold rounded-3xl hover:scale-105 transition">
+                        ¡COMPRAR ENTRADAS! $42.000
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DESCRIPCIÓN -->
+    <div id="modalDescripcion" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[999]">
+        <div class="modal bg-zinc-900 max-w-3xl w-full mx-4 rounded-3xl overflow-hidden">
+            <div class="relative">
+                <img id="modalPoster" class="w-full h-96 object-cover">
+                <button onclick="cerrarModal()" 
+                        class="absolute top-6 right-6 text-4xl text-white hover:text-red-500">✕</button>
+            </div>
+            <div class="p-10">
+                <h3 id="modalTitulo" class="text-5xl font-bold mb-3"></h3>
+                <p id="modalGenero" class="text-purple-400 text-2xl mb-8"></p>
+                <p id="modalDesc" class="text-xl leading-relaxed text-gray-200"></p>
+                
+                <div class="flex gap-6 mt-12">
+                    <button onclick="toggleFavoritoModal()" 
+                            id="btnFavoritoModal"
+                            class="flex-1 bg-zinc-800 hover:bg-red-600 py-6 text-2xl font-bold rounded-3xl transition">
+                        ❤️ Agregar a Favoritos
+                    </button>
+                    <button onclick="reservarDesdeModal()" 
+                            class="flex-1 bg-gradient-to-r from-purple-600 to-cyan-500 py-6 text-2xl font-bold rounded-3xl transition">
+                        Reservar Ahora
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-10 right-10 bg-green-600 px-12 py-6 rounded-3xl shadow-2xl flex items-center gap-6">
+        <i class="fa-solid fa-check-circle text-4xl"></i>
+        <span id="toastText" class="text-2xl font-bold"></span>
+    </div>
+
+    <script>
+        // BASE DE DATOS DE PELÍCULAS (SIN STICKERS/EMOJIS)
+        let peliculas = [
+            {
+                id: 1,
+                titulo: "Treasure Planet (El planeta del tesoro)",
+                desc: "Jim Hawkins es un joven rebelde que descubre un mapa que lleva al legendario “Planeta del Tesoro”. Junto a una peculiar tripulación viaja por el espacio en busca de una fortuna, mientras aprende sobre confianza, amistad y valentía.",
+                genero: "Aventura • Animación",
+                rating: 8.7,
+                precio: 35000,
+                poster: "https://picsum.photos/id/1015/800/1200"
+            },
+            {
+                id: 2,
+                titulo: "WALL-E",
+                desc: "En un futuro donde la Tierra está cubierta de basura y los humanos la han abandonado, un pequeño robot llamado WALL-E pasa sus días limpiando el planeta. Todo cambia cuando conoce a EVE, una robot enviada para buscar señales de vida.",
+                genero: "Ciencia Ficción • Animación",
+                rating: 9.1,
+                precio: 38000,
+                poster: "https://picsum.photos/id/201/800/1200"
+            },
+            {
+                id: 3,
+                titulo: "Hellboy",
+                desc: "Hellboy es un demonio que fue invocado accidentalmente por los nazis, pero criado por humanos para luchar contra fuerzas sobrenaturales. Ahora trabaja para una organización secreta que combate monstruos y amenazas paranormales.",
+                genero: "Acción • Fantasía",
+                rating: 8.4,
+                precio: 42000,
+                poster: "https://picsum.photos/id/29/800/1200"
+            },
+            {
+                id: 4,
+                titulo: "Deadpool",
+                desc: "Wade Wilson, un mercenario con un sentido del humor irreverente, obtiene poderes regenerativos tras un experimento peligroso. Con su nuevo alter ego Deadpool, busca vengarse de quienes arruinaron su vida.",
+                genero: "Acción • Comedia",
+                rating: 8.6,
+                precio: 45000,
+                poster: "https://picsum.photos/id/160/800/1200"
+            },
+            {
+                id: 5,
+                titulo: "The Avengers",
+                desc: "Cuando una amenaza global aparece, Nick Fury reúne a los héroes más poderosos de la Tierra: Iron Man, Capitán América, Thor, Hulk, Black Widow y Hawkeye. Juntos deberán aprender a trabajar como equipo para salvar al mundo.",
+                genero: "Acción • Superhéroes",
+                rating: 8.9,
+                precio: 48000,
+                poster: "https://picsum.photos/id/251/800/1200"
+            },
+            {
+                id: 6,
+                titulo: "Spider-Man: Into the Spider-Verse",
+                desc: "Miles Morales se convierte en Spider-Man y descubre que no es el único. Al abrirse portales entre universos, diferentes versiones de Spider-Man deben unirse para detener una amenaza que podría destruir el multiverso.",
+                genero: "Animación • Superhéroes",
+                rating: 9.3,
+                precio: 42000,
+                poster: "https://picsum.photos/id/29/800/1200"
+            }
+        ];
+
+        let favoritos = JSON.parse(localStorage.getItem('favoritosMovieVerse')) || [];
+        let reservas = JSON.parse(localStorage.getItem('reservasMovieVerse')) || [];
+        let peliculaActual = null;
+
+        function renderCartelera() {
+            const container = document.getElementById('gridPeliculas');
+            container.innerHTML = '';
+            peliculas.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer';
+                card.innerHTML = `
+                    <img src="${p.poster}" class="poster w-full h-96 object-cover">
+                    <div class="p-8">
+                        <h3 class="text-3xl font-bold">${p.titulo}</h3>
+                        <p class="text-purple-400 mt-2">${p.genero} • ⭐ ${p.rating}</p>
+                    </div>
+                `;
+                card.onclick = () => mostrarDescripcion(p.id);
+                container.appendChild(card);
+            });
+        }
+
+        function llenarSelectPeliculas() {
+            const select = document.getElementById('peliculaSelect');
+            select.innerHTML = '';
+            peliculas.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.titulo;
+                select.appendChild(opt);
+            });
+        }
+
+        function mostrarDescripcion(id) {
+            peliculaActual = peliculas.find(p => p.id === id);
+            if (!peliculaActual) return;
+
+            document.getElementById('modalPoster').src = peliculaActual.poster;
+            document.getElementById('modalTitulo').textContent = peliculaActual.titulo;
+            document.getElementById('modalGenero').textContent = peliculaActual.genero;
+            document.getElementById('modalDesc').textContent = peliculaActual.desc;
+            
+            const btnFav = document.getElementById('btnFavoritoModal');
+            btnFav.textContent = favoritos.includes(id) ? "❤️ Ya es favorito" : "❤️ Agregar a Favoritos";
+            btnFav.onclick = () => toggleFavorito(id);
+            
+            document.getElementById('modalDescripcion').classList.remove('hidden');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalDescripcion').classList.add('hidden');
+        }
+
+        function toggleFavorito(id) {
+            if (favoritos.includes(id)) {
+                favoritos = favoritos.filter(f => f !== id);
+            } else {
+                favoritos.push(id);
+            }
+            localStorage.setItem('favoritosMovieVerse', JSON.stringify(favoritos));
+            renderCartelera();
+            renderFavoritos();
+            showToast("Favorito actualizado ❤️");
+            cerrarModal();
+        }
+
+        function toggleFavoritoModal() {
+            if (peliculaActual) toggleFavorito(peliculaActual.id);
+        }
+
+        function reservarDesdeModal() {
+            if (peliculaActual) {
+                document.getElementById('peliculaSelect').value = peliculaActual.id;
+                cerrarModal();
+                cambiarTab(4);
+            }
+        }
+
+        function renderFavoritos() {
+            const container = document.getElementById('favoritosContainer');
+            container.innerHTML = '';
+            const favs = peliculas.filter(p => favoritos.includes(p.id));
+            
+            if (favs.length === 0) {
+                container.innerHTML = `<p class="col-span-3 text-center text-3xl py-20 text-gray-400">Aún no tienes favoritos en tu verse</p>`;
+                return;
+            }
+            
+            favs.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden';
+                div.innerHTML = `
+                    <img src="${p.poster}" class="w-full h-80 object-cover">
+                    <div class="p-8 text-center">
+                        <h4 class="text-3xl font-bold">${p.titulo}</h4>
+                    </div>
+                `;
+                div.onclick = () => mostrarDescripcion(p.id);
+                container.appendChild(div);
+            });
+        }
+
+        function filtrarPeliculas() {
+            const term = document.getElementById('buscador').value.toLowerCase();
+            const container = document.getElementById('resultadosBusqueda');
+            container.innerHTML = '';
+            
+            const filtradas = peliculas.filter(p => 
+                p.titulo.toLowerCase().includes(term) || p.genero.toLowerCase().includes(term)
+            );
+            
+            filtradas.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'movie-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer';
+                card.innerHTML = `
+                    <img src="${p.poster}" class="w-full h-96 object-cover">
+                    <div class="p-8">
+                        <h3 class="text-3xl font-bold">${p.titulo}</h3>
+                        <p class="text-purple-400">${p.genero}</p>
+                    </div>
+                `;
+                card.onclick = () => mostrarDescripcion(p.id);
+                container.appendChild(card);
+            });
+        }
+
+        function reservarEntrada(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('peliculaSelect').value);
+            const peli = peliculas.find(p => p.id === id);
+            
+            reservas.push({
+                id: Date.now(),
+                titulo: peli.titulo,
+                boletos: parseInt(document.getElementById('boletos').value)
+            });
+            localStorage.setItem('reservasMovieVerse', JSON.stringify(reservas));
+            showToast(`¡Entradas reservadas para ${peli.titulo}! 🎟️`);
+        }
+
+        function showToast(texto) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').innerHTML = texto;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3800);
+        }
+
+        function cambiarTab(n) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById('content' + n).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+            document.getElementById('tab' + n).classList.add('tab-active');
+        }
+
+        function mostrarLogin() {
+            showToast("¡Bienvenido a MovieVerse! 🎥 Tu cuenta ya está activada");
+        }
+
+        // INICIALIZACIÓN
+        window.onload = () => {
+            renderCartelera();
+            llenarSelectPeliculas();
+            renderFavoritos();
+            cambiarTab(0);
+            
+            setTimeout(() => {
+                showToast("¡Bienvenido al multiverso de películas! ✨");
+            }, 1800);
+        };
+    </script>
+</body>
+</html>
